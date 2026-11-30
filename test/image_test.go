@@ -57,8 +57,11 @@ func TestUploadImage(t *testing.T) {
 				if value := request.FormValue("api_key"); value != "client-api-key" {
 					t.Errorf("api_key = %q, want client-api-key", value)
 				}
-				if value := request.FormValue("source"); value != "go:"+serpapi.VERSION {
-					t.Errorf("source = %q, want go:%s", value, serpapi.VERSION)
+				if value := request.Header.Get("User-Agent"); value != serpapi.UserAgent() {
+					t.Errorf("User-Agent = %q, want %q", value, serpapi.UserAgent())
+				}
+				if value, ok := request.MultipartForm.Value["source"]; ok {
+					t.Errorf("source must not be sent: %q", value)
 				}
 				file, header, err := request.FormFile("image")
 				if err != nil {
@@ -231,12 +234,9 @@ func TestUploadImageReaderOverridesAPIKey(t *testing.T) {
 	if got := form.fields["api_key"]; len(got) != 1 || got[0] != "call-api-key" {
 		t.Errorf("api_key = %q, want [call-api-key]", got)
 	}
-	// the Image API only takes the api_key and the source
+	// the Image API only takes the api_key
 	if _, ok := form.fields["engine"]; ok {
 		t.Errorf("engine must not be sent to the Image API: %v", form.fields)
-	}
-	if got := form.fields["source"]; len(got) != 1 || got[0] != "go:"+serpapi.VERSION {
-		t.Errorf("source = %q, want [go:%s]", got, serpapi.VERSION)
 	}
 	if client.Setting.SerpApiKey != "client-api-key" {
 		t.Errorf("client api key was modified: %q", client.Setting.SerpApiKey)
@@ -291,9 +291,6 @@ func TestUploadImageWithoutAPIKey(t *testing.T) {
 	}
 	if _, ok := form.fields["api_key"]; ok {
 		t.Errorf("api_key must not be sent when empty: %v", form.fields)
-	}
-	if got := form.fields["source"]; len(got) != 1 || got[0] != "go:"+serpapi.VERSION {
-		t.Errorf("source = %q, want [go:%s]", got, serpapi.VERSION)
 	}
 }
 

@@ -116,6 +116,18 @@ if errors.As(err, &httpErr) {
 }
 ```
 
+### User-Agent
+
+Every request sends a `User-Agent` header naming the library version, the Go
+runtime, and the platform, so that SerpApi can report library usage:
+
+```
+serpapi-golang/1.5.0 go/1.24.1 (linux; amd64)
+```
+
+`serpapi.UserAgent()` returns the exact value. The library no longer adds a
+`source` query parameter. A `source` you set yourself is sent once, as given.
+
 ## Advanced usage
 
 ### Search API
@@ -2095,6 +2107,9 @@ Go versions validated by GitHub Actions:
  * see: [GitHub Actions.](https://github.com/serpapi/serpapi-golang/actions/workflows/ci.yml)
 
 ## Changelog
+- [Unreleased] User-Agent usage reporting
+  - Every request sends `User-Agent: serpapi-golang/<version> go/<go version> (<os>; <arch>)`, returned by `serpapi.UserAgent()`
+  - The `source=go:<version>` query parameter and upload form field are no longer sent. A `source` set in the call or `setting.Parameter` is sent once instead of twice
 - [2026-11-05] 1.5.0 Image upload follow-ups
   - Added `UploadImageReader()` and `UploadImageReaderContext()` to upload a reader under a chosen filename, with an optional per-call `api_key`
   - Added `serpapi.MaxImageSize` and `serpapi.ErrImageTooLarge`

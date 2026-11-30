@@ -13,6 +13,8 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"runtime"
+	"strings"
 	"time"
 )
 
@@ -27,6 +29,29 @@ const (
 // ErrImageTooLarge is wrapped by the error returned when an image to upload
 // exceeds MaxImageSize.
 var ErrImageTooLarge = errors.New("image is too large")
+
+// userAgent is sent with every request. It is computed once: the Go runtime
+// and the platform do not change while the program runs.
+var userAgent = formatUserAgent(VERSION, runtime.Version(), runtime.GOOS, runtime.GOARCH)
+
+// UserAgent returns the User-Agent header sent with every request, such as
+// "serpapi-golang/1.5.0 go/1.24.1 (linux; amd64)". It names the library
+// version, the Go runtime and the platform so that SerpApi can report library
+// usage.
+func UserAgent() string {
+	return userAgent
+}
+
+// formatUserAgent builds the User-Agent from the library version and
+// runtime.Version, runtime.GOOS and runtime.GOARCH. The Go version is the first
+// word of runtime.Version without its "go" prefix, so "go1.24.1 X:loopvar"
+// gives "1.24.1" and a development build gives "devel".
+func formatUserAgent(version, goVersion, goos, goarch string) string {
+	if fields := strings.Fields(goVersion); len(fields) > 0 {
+		goVersion = strings.TrimPrefix(fields[0], "go")
+	}
+	return fmt.Sprintf("serpapi-golang/%s go/%s (%s; %s)", version, goVersion, goos, goarch)
+}
 
 // SerpApiClient holds configuration settings and an HTTP client for making requests
 type SerpApiClient struct {
@@ -189,9 +214,6 @@ func (client *SerpApiClient) executeImageUpload(ctx context.Context, reader io.R
 			return nil, err
 		}
 	}
-	if err := writer.WriteField("source", "go:"+VERSION); err != nil {
-		return nil, err
-	}
 	part, err := writer.CreateFormFile("image", filepath.Base(filename))
 	if err != nil {
 		return nil, err
@@ -216,7 +238,7 @@ func (client *SerpApiClient) executeImageUpload(ctx context.Context, reader io.R
 	}
 	request.Header.Set("Content-Type", writer.FormDataContentType())
 
-	rsp, err := client.HttpSearch.Do(request)
+	rsp, err := client.do(request)
 	if err != nil {
 		return nil, err
 	}
@@ -385,7 +407,6 @@ func (client *SerpApiClient) execute(ctx context.Context, path string, output st
 	if client.Setting.Asynchronous {
 		query.Add("async", "true")
 	}
-	query.Add("source", "go:"+VERSION)
 	query.Set("output", output)
 
 	endpoint := BaseURL + path + "?" + query.Encode()
@@ -397,7 +418,7 @@ func (client *SerpApiClient) execute(ctx context.Context, path string, output st
 	if err != nil {
 		return nil, err
 	}
-	rsp, err := client.HttpSearch.Do(request)
+	rsp, err := client.do(request)
 	if err != nil {
 		var urlErr *url.Error
 		if errors.As(err, &urlErr) {
@@ -406,6 +427,12 @@ func (client *SerpApiClient) execute(ctx context.Context, path string, output st
 		return nil, err
 	}
 	return checkStatus(rsp, redactedEndpoint)
+}
+
+// do sends request with the library User-Agent. Every request goes through it.
+func (client *SerpApiClient) do(request *http.Request) (*http.Response, error) {
+	request.Header.Set("User-Agent", userAgent)
+	return client.HttpSearch.Do(request)
 }
 
 // checkStatus returns rsp if it is successful, otherwise it closes the body

@@ -124,16 +124,22 @@ func TestSearchReturnsHTTPError(t *testing.T) {
 	}
 }
 
+// captureTransport records the request and answers 200 with body, or {} when body is empty.
 type captureTransport struct {
 	request *http.Request
+	body    string
 }
 
 func (transport *captureTransport) RoundTrip(request *http.Request) (*http.Response, error) {
 	transport.request = request
+	body := transport.body
+	if body == "" {
+		body = `{}`
+	}
 	return &http.Response{
 		StatusCode: http.StatusOK,
 		Status:     "200 OK",
-		Body:       io.NopCloser(&stringReader{value: `{}`}),
+		Body:       io.NopCloser(&stringReader{value: body}),
 		Header:     make(http.Header),
 	}, nil
 }
@@ -164,7 +170,6 @@ func TestSearchContextBuildsExpectedQuery(t *testing.T) {
 		"hl":      {"fr"},
 		"output":  {"json"},
 		"q":       {"coffee"},
-		"source":  {"go:" + VERSION},
 	}
 	if query.Encode() != expected.Encode() {
 		t.Fatalf("unexpected query: got %s, want %s", query.Encode(), expected.Encode())
