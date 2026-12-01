@@ -19,7 +19,7 @@ import (
 )
 
 const (
-	VERSION        = "1.5.0"
+	VERSION        = "1.6.0"
 	BaseURL        = "https://serpapi.com"
 	DefaultTimeout = 60 * time.Second
 	// MaxImageSize is the largest image, in bytes, accepted by the Image API.
@@ -35,7 +35,7 @@ var ErrImageTooLarge = errors.New("image is too large")
 var userAgent = formatUserAgent(VERSION, runtime.Version(), runtime.GOOS, runtime.GOARCH)
 
 // UserAgent returns the User-Agent header sent with every request, such as
-// "serpapi-golang/1.5.0 go/1.24.1 (linux; amd64)". It names the library
+// "serpapi-golang/1.6.0 go/1.24.1 (linux; amd64)". It names the library
 // version, the Go runtime and the platform so that SerpApi can report library
 // usage.
 func UserAgent() string {

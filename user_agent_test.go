@@ -13,14 +13,14 @@ func TestFormatUserAgent(t *testing.T) {
 		goVersion, goos, goarch string
 		want                    string
 	}{
-		{"go1.24.1", "linux", "amd64", "serpapi-golang/1.5.0 go/1.24.1 (linux; amd64)"},
-		{"go1.17", "darwin", "arm64", "serpapi-golang/1.5.0 go/1.17 (darwin; arm64)"},
-		{"go1.22.3", "windows", "386", "serpapi-golang/1.5.0 go/1.22.3 (windows; 386)"},
-		{"go1.21.0 X:loopvar", "linux", "arm64", "serpapi-golang/1.5.0 go/1.21.0 (linux; arm64)"},
-		{"devel go1.25-1a2b3c4 Mon Jun 2 10:00:00 2025 +0000", "linux", "riscv64", "serpapi-golang/1.5.0 go/devel (linux; riscv64)"},
-		{"", "js", "wasm", "serpapi-golang/1.5.0 go/ (js; wasm)"},
+		{"go1.24.1", "linux", "amd64", "serpapi-golang/1.6.0 go/1.24.1 (linux; amd64)"},
+		{"go1.17", "darwin", "arm64", "serpapi-golang/1.6.0 go/1.17 (darwin; arm64)"},
+		{"go1.22.3", "windows", "386", "serpapi-golang/1.6.0 go/1.22.3 (windows; 386)"},
+		{"go1.21.0 X:loopvar", "linux", "arm64", "serpapi-golang/1.6.0 go/1.21.0 (linux; arm64)"},
+		{"devel go1.25-1a2b3c4 Mon Jun 2 10:00:00 2025 +0000", "linux", "riscv64", "serpapi-golang/1.6.0 go/devel (linux; riscv64)"},
+		{"", "js", "wasm", "serpapi-golang/1.6.0 go/ (js; wasm)"},
 	} {
-		if got := formatUserAgent("1.5.0", test.goVersion, test.goos, test.goarch); got != test.want {
+		if got := formatUserAgent("1.6.0", test.goVersion, test.goos, test.goarch); got != test.want {
 			t.Errorf("formatUserAgent(%q, %q, %q) = %q, want %q", test.goVersion, test.goos, test.goarch, got, test.want)
 		}
 	}
