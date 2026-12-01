@@ -2090,8 +2090,13 @@ for page := 1; page <= 3; page++ {
  * source code: [demo/demo.go](https://github.com/serpapi/serpapi-golang/blob/master/demo/demo.go)
 
 ## Supported Go versions
-Go versions validated by GitHub Actions:
- - 1.17+
+Go 1.17 or later is required (the minimum declared in `go.mod`).
+
+Go versions validated by GitHub Actions on every push and pull request:
+ - 1.17 (minimum)
+ - 1.26
+ - 1.27 (latest, also runs the live tests against serpapi.com)
+
  * see: [GitHub Actions.](https://github.com/serpapi/serpapi-golang/actions/workflows/ci.yml)
 
 ## Changelog

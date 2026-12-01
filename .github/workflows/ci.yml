@@ -9,26 +9,36 @@ on:
 jobs:
 
   build:
-    name: Build
+    name: Build (Go ${{ matrix.go }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Keep in sync with "Supported Go versions" in README.md.
+        # 1.17 is the minimum declared in go.mod; the others are the
+        # Go releases currently supported upstream, newest last.
+        go: [ '1.17', '1.26', '1.27' ]
+        include:
+          # Live tests call serpapi.com and use search credits, so they run
+          # on the latest Go only. Without SERPAPI_KEY they are skipped.
+          - go: '1.27'
+            live: true
     steps:
 
-    - name: Set up Go 1.24
-      uses: actions/setup-go@v2
+    - name: Check out code
+      uses: actions/checkout@v4
+
+    - name: Set up Go ${{ matrix.go }}
+      uses: actions/setup-go@v5
       with:
-        go-version: ^1.24
-      id: go
+        go-version: ${{ matrix.go }}
+        check-latest: true
 
-    - name: Check out code into the Go module directory
-      uses: actions/checkout@v2
+    - name: Go version
+      run: go version
 
-    - name: Get dependencies
-      run: |
-        go get -v -t -d ./...
-        if [ -f Gopkg.toml ]; then
-            curl https://raw.githubusercontent.com/golang/dep/master/install.sh | sh
-            dep ensure
-        fi
+    - name: Download dependencies
+      run: go mod download
 
     - name: Lint
       run: make lint
@@ -36,4 +46,4 @@ jobs:
     - name: Test
       run: make test
       env:
-        SERPAPI_KEY: ${{ secrets.API_KEY }}
+        SERPAPI_KEY: ${{ matrix.live && secrets.API_KEY || '' }}
