@@ -60,6 +60,9 @@ func TestMdContext(t *testing.T) {
 }
 
 func TestMdInvalidAPIKey(t *testing.T) {
+	if shoulSkip() {
+		t.Skip("SERPAPI_KEY required to run tests that call serpapi.com")
+	}
 	client := serpapi.NewClient(serpapi.NewSerpApiClientSetting("invalid_api_key"))
 
 	_, err := client.Md(map[string]string{"q": "Coffee"})

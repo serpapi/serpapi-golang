@@ -8,6 +8,9 @@ import (
 )
 
 func TestHTTPErrorMessage(t *testing.T) {
+	if shoulSkip() {
+		t.Skip("SERPAPI_KEY required to run tests that call serpapi.com")
+	}
 	client := serpapi.NewClient(serpapi.NewSerpApiClientSetting("invalid_api_key"))
 
 	_, err := client.Search(map[string]string{"q": "Coffee"})

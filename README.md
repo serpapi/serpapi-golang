@@ -2206,10 +2206,11 @@ Set your secret API key in your shell before running a test.
 ```bash
 export SERPAPI_KEY="your_secret_key"
 ```
-Install testing dependency
+Run the tests:
 ```bash
 $ make test
 ```
+Without `SERPAPI_KEY`, every test that calls serpapi.com is skipped and only the offline tests run. `make test` passes `-count=1`, so live results are never replayed from Go's test cache.
 Contributions are welcome. Feel free to submit a pull request!
 
 ## License

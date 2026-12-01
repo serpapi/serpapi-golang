@@ -20,7 +20,8 @@ jobs:
         go: [ '1.17', '1.26', '1.27' ]
         include:
           # Live tests call serpapi.com and use search credits, so they run
-          # on the latest Go only. Without SERPAPI_KEY they are skipped.
+          # on the latest Go only. Every test that calls serpapi.com skips
+          # without SERPAPI_KEY, so the other jobs run fully offline.
           - go: '1.27'
             live: true
     steps:
