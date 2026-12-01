@@ -68,9 +68,12 @@ func liveRecorder(t *testing.T) (serpapi.SerpApiClient, *recordingTransport) {
 }
 
 // wantUserAgent is the User-Agent this test binary must send.
+// runtime.Version() can carry extra words ("go1.21.0 X:loopvar",
+// "devel go1.25-… <date>"); the header keeps only the first one.
 func wantUserAgent() string {
+	goVersion := strings.TrimPrefix(strings.Fields(runtime.Version())[0], "go")
 	return fmt.Sprintf("serpapi-golang/%s go/%s (%s; %s)",
-		serpapi.VERSION, strings.TrimPrefix(runtime.Version(), "go"), runtime.GOOS, runtime.GOARCH)
+		serpapi.VERSION, goVersion, runtime.GOOS, runtime.GOARCH)
 }
 
 func assertUserAgent(t *testing.T, transport *recordingTransport) {

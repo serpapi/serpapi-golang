@@ -27,7 +27,10 @@ func TestFormatUserAgent(t *testing.T) {
 }
 
 func TestUserAgent(t *testing.T) {
-	want := "serpapi-golang/" + VERSION + " go/" + strings.TrimPrefix(runtime.Version(), "go") + " (" + runtime.GOOS + "; " + runtime.GOARCH + ")"
+	// runtime.Version() can carry extra words ("go1.21.0 X:loopvar",
+	// "devel go1.25-… <date>"); the header keeps only the first one.
+	goVersion := strings.TrimPrefix(strings.Fields(runtime.Version())[0], "go")
+	want := "serpapi-golang/" + VERSION + " go/" + goVersion + " (" + runtime.GOOS + "; " + runtime.GOARCH + ")"
 	if got := UserAgent(); got != want {
 		t.Errorf("UserAgent() = %q, want %q", got, want)
 	}
