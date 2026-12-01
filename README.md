@@ -2090,8 +2090,13 @@ for page := 1; page <= 3; page++ {
  * source code: [demo/demo.go](https://github.com/serpapi/serpapi-golang/blob/master/demo/demo.go)
 
 ## Supported Go versions
-Go versions validated by GitHub Actions:
- - 1.17+
+Go 1.17 or later is required (the minimum declared in `go.mod`).
+
+Go versions validated by GitHub Actions on every push and pull request:
+ - 1.17 (minimum)
+ - 1.26
+ - 1.27 (latest, also runs the live tests against serpapi.com)
+
  * see: [GitHub Actions.](https://github.com/serpapi/serpapi-golang/actions/workflows/ci.yml)
 
 ## Changelog
@@ -2201,10 +2206,11 @@ Set your secret API key in your shell before running a test.
 ```bash
 export SERPAPI_KEY="your_secret_key"
 ```
-Install testing dependency
+Run the tests:
 ```bash
 $ make test
 ```
+Without `SERPAPI_KEY`, every test that calls serpapi.com is skipped and only the offline tests run. `make test` passes `-count=1`, so live results are never replayed from Go's test cache.
 Contributions are welcome. Feel free to submit a pull request!
 
 ## License

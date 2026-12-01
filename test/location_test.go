@@ -8,6 +8,9 @@ import (
 
 // doc: https://serpapi.com/locationList-api
 func TestLocation(t *testing.T) {
+	if shoulSkip() {
+		t.Skip("SERPAPI_KEY required to run tests that call serpapi.com")
+	}
 	setting := serpapi.NewSerpApiClientSetting(getApiKey())
 	client := serpapi.NewClient(setting)
 	locationList, err := client.Location("Austin", 5)

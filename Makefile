@@ -20,9 +20,10 @@ format:
 	go fmt ./test
 	$(foreach file, $(wildcard ./demo/*), go fmt $(file);)
 
-# run integration test suite
+# run the test suite; tests that call serpapi.com skip without SERPAPI_KEY.
+# -count=1: never replay live results from Go's test cache.
 test:
-	go test -v . ./test
+	go test -count=1 -v . ./test
 
 # run code coverage (not working)
 coverage:
