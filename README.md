@@ -125,8 +125,8 @@ runtime, and the platform, so that SerpApi can report library usage:
 serpapi-golang/1.6.0 go/1.24.1 (linux; amd64)
 ```
 
-`serpapi.UserAgent()` returns the exact value. The library no longer adds a
-`source` query parameter. A `source` you set yourself is sent once, as given.
+`serpapi.UserAgent()` returns the exact value. A `source` parameter you pass is
+sent unchanged.
 
 ## Advanced usage
 
