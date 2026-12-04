@@ -116,18 +116,6 @@ if errors.As(err, &httpErr) {
 }
 ```
 
-### User-Agent
-
-Every request sends a `User-Agent` header naming the library version, the Go
-runtime, and the platform, so that SerpApi can report library usage:
-
-```
-serpapi-golang/1.6.0 go/1.24.1 (linux; amd64)
-```
-
-`serpapi.UserAgent()` returns the exact value. A `source` parameter you pass is
-sent unchanged.
-
 ## Advanced usage
 
 ### Search API
