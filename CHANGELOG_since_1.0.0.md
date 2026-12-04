@@ -11,10 +11,8 @@ New public API:
 - Every request, including image uploads, now sends `User-Agent: serpapi-golang/<version> go/<go version> (<os>; <arch>)`, for example `serpapi-golang/1.6.0 go/1.24.1 (linux; amd64)`. SerpApi reports library usage from it, like serpapi-ruby ([serpapi/SerpApi#11027](https://github.com/serpapi/SerpApi/issues/11027)).
 - Added live tests `TestUserAgentSearchLive`, `TestUserAgentAccountLive` and `TestUserAgentUploadImageLive`, which record the requests sent to serpapi.com. Added offline tests for the header on every method, the User-Agent format, and a caller's `source`.
 
-**Behavior changes:**
+**Internal Behavior changes:**
 - The `source=go:<version>` query parameter and image upload form field are no longer sent. The `User-Agent` header replaces them.
-- A `source` set in the call parameters or in `Setting.Parameter` is now sent once, as given. Before, the request carried it and `go:<version>`, so two `source` values.
-- Requests no longer use Go's default `User-Agent` (`Go-http-client/1.1` or `Go-http-client/2.0`).
 
 ## v1.5.0 - 2026-11-05
 
