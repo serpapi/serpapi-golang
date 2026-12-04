@@ -2100,6 +2100,9 @@ Go versions validated by GitHub Actions on every push and pull request:
  * see: [GitHub Actions.](https://github.com/serpapi/serpapi-golang/actions/workflows/ci.yml)
 
 ## Changelog
+- [2026-11-30] 1.6.0 User-Agent usage reporting
+  - Every request sends `User-Agent: serpapi-golang/<version> go/<go version> (<os>; <arch>)`, returned by `serpapi.UserAgent()`
+  - The `source=go:<version>` query parameter and upload form field are no longer sent. A `source` set in the call or `setting.Parameter` is sent once instead of twice
 - [2026-11-05] 1.5.0 Image upload follow-ups
   - Added `UploadImageReader()` and `UploadImageReaderContext()` to upload a reader under a chosen filename, with an optional per-call `api_key`
   - Added `serpapi.MaxImageSize` and `serpapi.ErrImageTooLarge`
