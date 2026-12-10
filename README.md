@@ -253,7 +253,9 @@ if errors.As(err, &httpErr) {
 `url` is required: without it, `Extract` returns an error and sends no request. A `url` in
 `setting.Parameter` does not count. The engine is always `extract`, whatever `setting.Engine`,
 `setting.Parameter["engine"]` or the call `parameter` say, and neither map is modified.
-Every other parameter is sent to the API.
+Every other parameter is sent to the API. Like `Search`, that includes the defaults in `setting.Parameter`:
+a client configured with `"q"` or `"location"` for Google sends them with the extract request too,
+so use a client without those defaults to send only the extract parameters.
 
 A page that can't be extracted, for example because the URL doesn't return an HTML document, returns a
 `*serpapi.HTTPError` (the API answers `503 Service Unavailable` and charges no credit). Its `Body` holds
@@ -281,6 +283,9 @@ results, err := client.Extract(map[string]string{
   "url":  "https://books.toscrape.com/",
   "mode": "map",
 })
+if err != nil {
+  panic(err)
+}
 fmt.Println(results["urls"])
 
 // crawl a website and extract every visited page
@@ -290,6 +295,9 @@ results, err = client.Extract(map[string]string{
   "max_pages": "3",
   "max_depth": "1",
 })
+if err != nil {
+  panic(err)
+}
 fmt.Println(results["pages"])
 ```
 
@@ -305,10 +313,28 @@ results, err := client.Extract(map[string]string{
   "url":     "https://example.com/",
   "timeout": "60000",
 })
+if err != nil {
+  panic(err)
+}
+fmt.Println(results["markdown"])
 ```
 
-To extract a page found in the results, pass its URL to `Extract` again. Parameters such as `device` or
-`include_tags` are not carried over, so pass them again if needed.
+To extract a page found in the results, pass its URL to `Extract` again. A scraped page lists its links in
+`inline_links`; in crawl mode, each entry of `pages` has its own `inline_links`. Parameters such as `device` or
+`include_tags` are not carried over, so pass them again if needed:
+
+```golang
+links, _ := results["inline_links"].([]interface{})
+if len(links) > 0 {
+  first, _ := links[0].(map[string]interface{})
+  link, _ := first["link"].(string)
+  linkedPage, err := client.Extract(map[string]string{"url": link})
+  if err != nil {
+    panic(err)
+  }
+  fmt.Println(linkedPage["page_information"])
+}
+```
 
  * source code: [demo/demo_extract.go](https://github.com/serpapi/serpapi-golang/blob/master/demo/demo_extract.go)
 

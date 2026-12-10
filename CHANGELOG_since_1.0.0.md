@@ -12,9 +12,9 @@ New public API:
 
 - Added native [Extract API](https://serpapi.com/extract-api) support, like serpapi-ruby's `extract`. `Extract` returns the page's Markdown, page information, structured data and links as a map; `ExtractMd` returns only the Markdown and `ExtractHtml` the raw HTML. They send `GET /search?engine=extract` with every other parameter, such as `mode` (`scrape`, `map` or `crawl`), `max_pages`, `max_depth` and `timeout` (the Extract API fetch timeout in milliseconds).
 - `url` is required in the call `parameter`: without it, an error is returned and no request is sent.
-- The engine is always `extract`. An `engine` in the call `parameter`, `Setting.Parameter` or `Setting.Engine` is ignored, and none of them is modified.
+- The engine is always `extract`. An `engine` in the call `parameter`, `Setting.Parameter` or `Setting.Engine` is ignored, and none of them is modified. Like `Search`, the other defaults in `Setting.Parameter` (such as `q` or `location`) are sent too.
 - A page that can't be extracted returns `*serpapi.HTTPError`: the API answers `503` with the reason in the `error` key of the body.
-- Added `demo/demo_extract.go`, live tests for the scrape, map and crawl modes, Markdown and HTML output and a page that can't be extracted, and offline tests for the query, the engine, the required `url`, key redaction, the `User-Agent` and cancellation.
+- Added `demo/demo_extract.go`, live tests for the scrape, map and crawl modes, Markdown and HTML output and a page that can't be extracted, and offline tests for the query, the engine, the required `url`, key redaction, the `User-Agent` and cancellation. The live tests in `test/extract_test.go` stand in for an Extract example in `test/example`: the example generator has no `extract` engine, and a duplicate example would spend crawl credits twice.
 
 ## v1.6.0 - 2026-11-30
 

@@ -287,7 +287,9 @@ func (client *SerpApiClient) MdContext(ctx context.Context, parameter map[string
 // returned before any request is sent; a "url" in Setting.Parameter does not
 // count. The engine is always "extract": an "engine" in parameter,
 // Setting.Parameter or Setting.Engine is ignored. Every other parameter is
-// sent to the API, such as "mode":
+// sent to the API, and, like Search, so are the defaults in Setting.Parameter
+// (such as the "q" or "location" of a client set up for Google). Parameters
+// include "mode":
 //   - "scrape" (default) extracts a single page.
 //   - "map" lists the website's URLs from page links and sitemaps in "urls".
 //   - "crawl" follows links on the same website up to "max_pages" (default 10)

@@ -91,29 +91,39 @@ func main() {
 		panic(err)
 	}
 	pages, _ := results["pages"].([]interface{})
+	crawled := map[string]bool{}
 	for _, page := range pages {
 		page, _ := page.(map[string]interface{})
 		information, _ := page["page_information"].(map[string]interface{})
 		fmt.Printf(" - %v - %v\n", information["title"], page["url"])
+		if url, ok := page["url"].(string); ok {
+			crawled[url] = true
+		}
 	}
 
-	// 5. follow a link: extract the first inline link of https://example.com/
-	fmt.Println("--- follow: the first inline link of https://example.com/")
-	results, err = client.Extract(map[string]string{"url": "https://example.com/"})
-	if err != nil {
-		panic(err)
+	// 5. follow a link: extract the first link of the starting page that the
+	// crawl did not extract. Each page lists its links in inline_links.
+	fmt.Println("--- follow: the first link of https://books.toscrape.com/ not crawled yet")
+	link := ""
+	if len(pages) > 0 {
+		start, _ := pages[0].(map[string]interface{})
+		links, _ := start["inline_links"].([]interface{})
+		for _, entry := range links {
+			entry, _ := entry.(map[string]interface{})
+			if url, _ := entry["link"].(string); url != "" && !crawled[url] {
+				link = url
+				break
+			}
+		}
 	}
-	links, _ := results["inline_links"].([]interface{})
-	if len(links) == 0 {
-		fmt.Println("no inline link found to follow")
+	if link == "" {
+		fmt.Println("no link found to follow")
 	} else {
-		first, _ := links[0].(map[string]interface{})
-		link, _ := first["link"].(string)
 		linkedPage, err := client.Extract(map[string]string{"url": link})
 		if err != nil {
 			panic(err)
 		}
-		fmt.Println(linkedPage["page_information"])
+		fmt.Println(link, linkedPage["page_information"])
 	}
 	fmt.Println("done")
 }
