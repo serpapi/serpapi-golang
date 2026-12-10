@@ -50,6 +50,18 @@ func TestEveryRequestSendsUserAgentWithoutSource(t *testing.T) {
 			_, err := client.Md(map[string]string{"q": "coffee"})
 			return err
 		},
+		"Extract": func(client *SerpApiClient) error {
+			_, err := client.Extract(map[string]string{"url": "https://example.com/"})
+			return err
+		},
+		"ExtractHtml": func(client *SerpApiClient) error {
+			_, err := client.ExtractHtml(map[string]string{"url": "https://example.com/"})
+			return err
+		},
+		"ExtractMd": func(client *SerpApiClient) error {
+			_, err := client.ExtractMd(map[string]string{"url": "https://example.com/"})
+			return err
+		},
 		"Location": func(client *SerpApiClient) error {
 			_, err := client.Location("Austin", 1)
 			return err

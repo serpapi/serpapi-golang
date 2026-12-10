@@ -275,6 +275,91 @@ func (client *SerpApiClient) MdContext(ctx context.Context, parameter map[string
 	return client.decodeText(rsp.Body)
 }
 
+// Extract returns the content of a public web page extracted by the Extract
+// API: its main content as markdown, with page information, meta tags,
+// structured data (Open Graph, Twitter Card, Dublin Core, JSON-LD, microdata),
+// inline links, images, videos, audios and feeds. The URL of a page covered by
+// a dedicated SerpApi engine, such as a Google search page, is redirected to
+// that engine and returns its results.
+// See https://serpapi.com/extract-api
+//
+// parameter must set "url" to an absolute http(s) URL. Without it, an error is
+// returned before any request is sent; a "url" in Setting.Parameter does not
+// count. The engine is always "extract": an "engine" in parameter,
+// Setting.Parameter or Setting.Engine is ignored. Every other parameter is
+// sent to the API, such as "mode":
+//   - "scrape" (default) extracts a single page.
+//   - "map" lists the website's URLs from page links and sitemaps in "urls".
+//   - "crawl" follows links on the same website up to "max_pages" (default 10)
+//     and "max_depth", and returns the extracted pages in "pages". It consumes
+//     one search credit per extracted page.
+//
+// The "timeout" parameter is the Extract API fetch timeout in milliseconds.
+// The client HTTP timeout stays Setting.Timeout.
+//
+// A page that can't be extracted, such as a URL that doesn't return an HTML
+// document, returns an *HTTPError whose Body holds the API "error" message.
+// Like Search, a successful response with an "error" key returns an error
+// with that message.
+func (client *SerpApiClient) Extract(parameter map[string]string) (map[string]interface{}, error) {
+	return client.ExtractContext(context.Background(), parameter)
+}
+
+// ExtractContext extracts a web page like Extract and supports cancellation.
+func (client *SerpApiClient) ExtractContext(ctx context.Context, parameter map[string]string) (map[string]interface{}, error) {
+	parameter, err := extractParameter(parameter)
+	if err != nil {
+		return nil, err
+	}
+	return client.SearchContext(ctx, parameter)
+}
+
+// ExtractHtml returns the raw HTML of a web page fetched by the Extract API.
+// It takes the same parameters as Extract.
+func (client *SerpApiClient) ExtractHtml(parameter map[string]string) (*string, error) {
+	return client.ExtractHtmlContext(context.Background(), parameter)
+}
+
+// ExtractHtmlContext returns the raw HTML of a web page like ExtractHtml and
+// supports cancellation.
+func (client *SerpApiClient) ExtractHtmlContext(ctx context.Context, parameter map[string]string) (*string, error) {
+	parameter, err := extractParameter(parameter)
+	if err != nil {
+		return nil, err
+	}
+	return client.HtmlContext(ctx, parameter)
+}
+
+// ExtractMd returns the main content of a web page as markdown extracted by
+// the Extract API. It takes the same parameters as Extract.
+func (client *SerpApiClient) ExtractMd(parameter map[string]string) (*string, error) {
+	return client.ExtractMdContext(context.Background(), parameter)
+}
+
+// ExtractMdContext returns the markdown of a web page like ExtractMd and
+// supports cancellation.
+func (client *SerpApiClient) ExtractMdContext(ctx context.Context, parameter map[string]string) (*string, error) {
+	parameter, err := extractParameter(parameter)
+	if err != nil {
+		return nil, err
+	}
+	return client.MdContext(ctx, parameter)
+}
+
+// extractParameter returns a copy of parameter that selects the extract
+// engine, or an error when parameter has no url.
+func extractParameter(parameter map[string]string) (map[string]string, error) {
+	if parameter["url"] == "" {
+		return nil, errors.New("url parameter is required by the extract API")
+	}
+	extract := make(map[string]string, len(parameter)+1)
+	for name, value := range parameter {
+		extract[name] = value
+	}
+	extract["engine"] = "extract"
+	return extract, nil
+}
+
 // Location returns standardized location data
 func (client *SerpApiClient) Location(location string, limit int) ([]interface{}, error) {
 	return client.LocationContext(context.Background(), location, limit)
