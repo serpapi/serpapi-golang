@@ -99,7 +99,7 @@ if err != nil {
 fmt.Println(results)
 ```
 
-Context-aware variants are available for `Search`, `Html`, `Md`, `Location`,
+Context-aware variants are available for `Search`, `Html`, `Md`, `Extract`, `ExtractHtml`, `ExtractMd`, `Location`,
 `Account`, `SearchArchive`, `SearchArchiveMd`, `UploadImage`, and `UploadImageReader`. The original methods are backward-compatible
 convenience wrappers.
 
@@ -226,6 +226,121 @@ parameters as `Search` and `Html`.
  * source code: [test/markdown_test.go](https://github.com/serpapi/serpapi-golang/blob/master/test/markdown_test.go)
 
  * [Markdown output documentation](https://serpapi.com/blog/turning-search-results-into-markdown-for-llms/)
+
+### Extract API
+
+`Extract` gets the main content of any public web page as Markdown, along with page information,
+meta tags, structured data (Open Graph, Twitter Card, Dublin Core, JSON-LD, microdata), inline links,
+images, videos, audios, and feeds.
+
+```golang
+setting := serpapi.NewSerpApiClientSetting("<SERPAPI_KEY>")
+client := serpapi.NewClient(setting)
+
+results, err := client.Extract(map[string]string{"url": "https://example.com/"})
+var httpErr *serpapi.HTTPError
+if errors.As(err, &httpErr) {
+  // the page can't be extracted, the reason is in the response body
+  fmt.Println("nothing extracted:", httpErr.StatusCode, httpErr.Body)
+} else if err != nil {
+  panic(err)
+} else {
+  fmt.Println(results["page_information"])
+  fmt.Println(results["markdown"])
+}
+```
+
+`url` is required: without it, `Extract` returns an error and sends no request. A `url` in
+`setting.Parameter` does not count. The engine is always `extract`, whatever `setting.Engine`,
+`setting.Parameter["engine"]` or the call `parameter` say, and neither map is modified.
+Every other parameter is sent to the API. Like `Search`, that includes the defaults in `setting.Parameter`:
+a client configured with `"q"` or `"location"` for Google sends them with the extract request too,
+so use a client without those defaults to send only the extract parameters.
+
+A page that can't be extracted, for example because the URL doesn't return an HTML document, returns a
+`*serpapi.HTTPError` (the API answers `503 Service Unavailable` and charges no credit). Its `Body` holds
+the JSON response, with the reason in `error`. Like `Search`, an HTTP 200 response with a top-level
+`error` key is returned as an error with that message.
+
+Use `ExtractMd` to get only the page's Markdown as a string, or `ExtractHtml` for the raw HTML of the page:
+
+```golang
+markdown, err := client.ExtractMd(map[string]string{"url": "https://example.com/"})
+if err != nil {
+  panic(err)
+}
+fmt.Println(*markdown)
+```
+
+The `mode` parameter selects two additional modes:
+
+- `map` lists the website's URLs from page links and sitemaps, and returns a `urls` array. Set `include_sitemap` to `false` to skip the sitemaps and list only URLs linked from the page. Set `include_subdomains` to `true` to include other subdomains, such as `blog.example.com` when starting from `www.example.com`; this also applies to crawl mode.
+- `crawl` follows links on the same website up to `max_pages` / `max_depth` and returns the extracted pages in a `pages` array. Crawl mode consumes one search credit per successfully extracted page, including the starting page. `max_pages` defaults to `10` (maximum `100`), so a crawl without it can consume up to 10 credits.
+
+```golang
+// list the URLs of a website
+results, err := client.Extract(map[string]string{
+  "url":  "https://books.toscrape.com/",
+  "mode": "map",
+})
+if err != nil {
+  panic(err)
+}
+fmt.Println(results["urls"])
+
+// crawl a website and extract every visited page
+results, err = client.Extract(map[string]string{
+  "url":       "https://books.toscrape.com/",
+  "mode":      "crawl",
+  "max_pages": "3",
+  "max_depth": "1",
+})
+if err != nil {
+  panic(err)
+}
+fmt.Println(results["pages"])
+```
+
+A `timeout` parameter is the Extract API fetch timeout in milliseconds. The client HTTP timeout is
+`setting.Timeout` (60 seconds by default) for the whole request, so raise it as well for slow pages or crawls,
+or use `ExtractContext` with a deadline:
+
+```golang
+setting := serpapi.NewSerpApiClientSetting("<SERPAPI_KEY>")
+setting.Timeout = 180 * time.Second
+client := serpapi.NewClient(setting)
+results, err := client.Extract(map[string]string{
+  "url":     "https://example.com/",
+  "timeout": "60000",
+})
+if err != nil {
+  panic(err)
+}
+fmt.Println(results["markdown"])
+```
+
+To extract a page found in the results, pass its URL to `Extract` again. A scraped page lists its links in
+`inline_links`; in crawl mode, each entry of `pages` has its own `inline_links`. Parameters such as `device` or
+`include_tags` are not carried over, so pass them again if needed:
+
+```golang
+links, _ := results["inline_links"].([]interface{})
+if len(links) > 0 {
+  first, _ := links[0].(map[string]interface{})
+  link, _ := first["link"].(string)
+  linkedPage, err := client.Extract(map[string]string{"url": link})
+  if err != nil {
+    panic(err)
+  }
+  fmt.Println(linkedPage["page_information"])
+}
+```
+
+ * source code: [demo/demo_extract.go](https://github.com/serpapi/serpapi-golang/blob/master/demo/demo_extract.go)
+
+> **Note:** URLs of pages covered by a dedicated SerpApi engine (such as Google, Bing, eBay, or Walmart search pages) are redirected to that engine and return its results.
+
+[See documentation](https://serpapi.com/extract-api)
 
 ### Image API
 
@@ -2100,6 +2215,8 @@ Go versions validated by GitHub Actions on every push and pull request:
  * see: [GitHub Actions.](https://github.com/serpapi/serpapi-golang/actions/workflows/ci.yml)
 
 ## Changelog
+- [Unreleased] Extract API support
+  - Added `Extract()`, `ExtractHtml()` and `ExtractMd()`, with their `Context` variants, for the [Extract API](https://serpapi.com/extract-api)
 - [2026-11-30] 1.6.0 Code coverage, User-Agent usage reporting
   - Improve code coverage
   - CI runs:
