@@ -203,6 +203,35 @@ func TestSearchAPIKeyPrecedence(t *testing.T) {
 	}
 }
 
+func TestSearchAsyncPrecedence(t *testing.T) {
+	for name, test := range map[string]struct {
+		setting   map[string]string
+		parameter map[string]string
+		want      string
+	}{
+		"asynchronous setting":                {nil, nil, "true"},
+		"setting parameter over asynchronous": {map[string]string{"async": "false"}, nil, "false"},
+		"call parameter over asynchronous":    {nil, map[string]string{"async": "false"}, "false"},
+		"call parameter async true":           {nil, map[string]string{"async": "true"}, "true"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			setting := NewSerpApiClientSetting("secret")
+			setting.Asynchronous = true
+			setting.Parameter = test.setting
+			client := NewClient(setting)
+			transport := &captureTransport{}
+			client.HttpSearch = &http.Client{Transport: transport}
+
+			if _, err := client.Search(test.parameter); err != nil {
+				t.Fatalf("Search returned an error: %v", err)
+			}
+			if got := transport.request.URL.Query()["async"]; len(got) != 1 || got[0] != test.want {
+				t.Fatalf("async = %q, want [%s]", got, test.want)
+			}
+		})
+	}
+}
+
 func TestSearchArchiveContextEscapesID(t *testing.T) {
 	client := NewClient(NewSerpApiClientSetting(""))
 	transport := &captureTransport{}
