@@ -404,8 +404,10 @@ func (client *SerpApiClient) execute(ctx context.Context, path string, output st
 			query.Add("engine", client.Setting.Engine)
 		}
 	}
-	if client.Setting.Asynchronous {
-		query.Add("async", "true")
+	if _, ok := query["async"]; !ok {
+		if client.Setting.Asynchronous {
+			query.Add("async", "true")
+		}
 	}
 	query.Set("output", output)
 
