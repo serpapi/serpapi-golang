@@ -10,7 +10,7 @@ import (
 )
 
 /***
- * This  demonstrates the use of thread pools to execute multiple HTTP
+ * This demonstrates the use of thread pools to execute multiple HTTP
  * requests concurrently using persistent connections to SerpApi.
  * It uses a worker pool pattern to manage multiple goroutines that
  * perform searches in parallel, improving efficiency and reducing
@@ -95,7 +95,7 @@ func main() {
 	}()
 
 	// Schedule search queries sequentially for simplicity.
-	//  In real world usecase the search query producer may be an asynchronous service.
+	//  In a real-world use case the search query producer may be an asynchronous service.
 	coffees := []string{"latte", "espresso", "cappuccino", "americano", "mocha", "macchiato", "frappuccino", "cold_brew"}
 	for _, query := range coffees {
 		queries <- map[string]string{
