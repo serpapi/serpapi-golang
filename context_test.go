@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"net/url"
 	"strings"
@@ -29,6 +30,77 @@ func TestSearchContextCancellation(t *testing.T) {
 	_, err := client.SearchContext(ctx, map[string]string{"q": "coffee"})
 	if !errors.Is(err, context.Canceled) {
 		t.Fatalf("expected context.Canceled, got %v", err)
+	}
+}
+
+// stallingTransport answers 200 with the start of a body, then stalls until the
+// request ends.
+type stallingTransport struct {
+	body    string
+	stalled func()
+}
+
+func (transport stallingTransport) RoundTrip(request *http.Request) (*http.Response, error) {
+	return &http.Response{
+		StatusCode: http.StatusOK,
+		Body:       io.NopCloser(io.MultiReader(strings.NewReader(transport.body), &stallingReader{request.Context(), transport.stalled})),
+		Header:     make(http.Header),
+	}, nil
+}
+
+type stallingReader struct {
+	ctx     context.Context
+	stalled func()
+}
+
+func (reader *stallingReader) Read([]byte) (int, error) {
+	reader.stalled()
+	<-reader.ctx.Done()
+	return 0, reader.ctx.Err()
+}
+
+func TestCancellationWhileReadingBody(t *testing.T) {
+	for name, test := range map[string]struct {
+		body string
+		call func(context.Context, *SerpApiClient) error
+	}{
+		"JSON object": {`{"organic_results":[`, func(ctx context.Context, client *SerpApiClient) error {
+			_, err := client.SearchContext(ctx, map[string]string{"q": "coffee"})
+			return err
+		}},
+		"JSON array": {`[{"id":`, func(ctx context.Context, client *SerpApiClient) error {
+			_, err := client.LocationContext(ctx, "Austin", 1)
+			return err
+		}},
+		"text": {`<html>`, func(ctx context.Context, client *SerpApiClient) error {
+			_, err := client.HtmlContext(ctx, map[string]string{"q": "coffee"})
+			return err
+		}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			ctx, cancel := context.WithCancel(context.Background())
+			defer cancel()
+			client := NewClient(NewSerpApiClientSetting(""))
+			client.HttpSearch = &http.Client{Transport: stallingTransport{test.body, cancel}}
+
+			if err := test.call(ctx, &client); !errors.Is(err, context.Canceled) {
+				t.Fatalf("expected context.Canceled, got %v", err)
+			}
+		})
+	}
+}
+
+func TestTimeoutWhileReadingBody(t *testing.T) {
+	client := NewClient(NewSerpApiClientSetting(""))
+	client.HttpSearch = &http.Client{
+		Timeout:   50 * time.Millisecond,
+		Transport: stallingTransport{`{"organic_results":[`, func() {}},
+	}
+
+	_, err := client.Search(map[string]string{"q": "coffee"})
+	var netErr net.Error
+	if !errors.As(err, &netErr) || !netErr.Timeout() {
+		t.Fatalf("expected a timeout, got %v", err)
 	}
 }
 
