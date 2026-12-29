@@ -344,7 +344,7 @@ func (client *SerpApiClient) decodeJSON(body io.Reader) (map[string]interface{},
 	decoder := json.NewDecoder(body)
 	var rsp map[string]interface{}
 	if err := decoder.Decode(&rsp); err != nil {
-		return nil, errors.New("failed to decode JSON")
+		return nil, fmt.Errorf("failed to decode JSON: %w", err)
 	}
 	if errorMessage, exists := rsp["error"].(string); exists {
 		return nil, errors.New(errorMessage)
@@ -357,7 +357,7 @@ func (client *SerpApiClient) decodeJSONArray(body io.Reader) ([]interface{}, err
 	decoder := json.NewDecoder(body)
 	var rsp []interface{}
 	if err := decoder.Decode(&rsp); err != nil {
-		return nil, errors.New("failed to decode JSON array")
+		return nil, fmt.Errorf("failed to decode JSON array: %w", err)
 	}
 	return rsp, nil
 }
